@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VWL Quiz – Klausur 4</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px;
+      color: #1f2937;
+    }
+    .container {
+      background: white;
+      border-radius: 24px;
+      padding: 40px;
+      max-width: 720px;
+      width: 100%;
+      box-shadow: 0 25px 70px rgba(0,0,0,0.25);
+      margin-top: 30px;
+    }
+    h1 {
+      text-align: center;
+      color: #5b21b6;
+      margin-bottom: 6px;
+      font-size: 1.9rem;
+    }
+    .subtitle {
+      text-align: center;
+      color: #6b7280;
+      margin-bottom: 24px;
+      font-size: 0.95rem;
+    }
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .progress-bar {
+      flex: 1;
+      background: #e5e7eb;
+      border-radius: 10px;
+      height: 10px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      height: 100%;
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+    .progress-text {
+      color: #6b7280;
+      font-size: 0.85rem;
+      font-weight: 600;
+      min-width: 55px;
+      text-align: right;
+    }
+    .category {
+      display: inline-block;
+      background: #ede9fe;
+      color: #5b21b6;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      margin-bottom: 14px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+    .question {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 24px;
+      line-height: 1.45;
+      color: #111827;
+    }
+    .answers {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .answer {
+      background: #f9fafb;
+      border: 2px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 15px 20px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: left;
+      font-size: 1rem;
+      font-family: inherit;
+      color: #1f2937;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .answer .letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      color: #4b5563;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+    .answer:hover:not(:disabled) {
+      border-color: #667eea;
+      background: #f5f3ff;
+      transform: translateY(-1px);
+    }
+    .answer:hover:not(:disabled) .letter {
+      background: #ddd6fe;
+      color: #5b21b6;
+    }
+    .answer:disabled { cursor: default; }
+    .answer.correct {
+      background: #d1fae5;
+      border-color: #10b981;
+      color: #065f46;
+    }
+    .answer.correct .letter {
+      background: #10b981;
+      color: white;
+    }
+    .answer.wrong {
+      background: #fee2e2;
+      border-color: #ef4444;
+      color: #991b1b;
+    }
+    .answer.wrong .letter {
+      background: #ef4444;
+      color: white;
+    }
+    .feedback {
+      margin-top: 22px;
+      padding: 16px 20px;
+      border-radius: 14px;
+      display: none;
+      line-height: 1.5;
+    }
+    .feedback.show { display: block; }
+    .feedback.correct {
+      background: #d1fae5;
+      color: #065f46;
+      border-left: 4px solid #10b981;
+    }
+    .feedback.wrong {
+      background: #fef3c7;
+      color: #78350f;
+      border-left: 4px solid #f59e0b;
+    }
+    .feedback-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 1rem;
+    }
+    .feedback-text {
+      font-size: 0.95rem;
+    }
+    .next-btn, .restart-btn {
+      width: 100%;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      padding: 15px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 18px;
+      font-family: inherit;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+    .next-btn:hover, .restart-btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+    .next-btn { display: none; }
+    .next-btn.show { display: block; }
+    .results {
+      text-align: center;
+      padding: 20px 0;
+    }
+    .results h2 {
+      color: #5b21b6;
+      font-size: 1.8rem;
+      margin-bottom: 10px;
+    }
+    .results-score {
+      font-size: 3.5rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 20px 0 5px;
+    }
+    .results-detail {
+      color: #6b7280;
+      font-size: 1.05rem;
+      margin-bottom: 18px;
+    }
+    .results-message {
+      font-size: 1.15rem;
+      margin-bottom: 24px;
+      color: #374151;
+    }
+    .wrong-section {
+      margin: 24px 0 16px;
+      text-align: left;
+    }
+    .wrong-section h3 {
+      color: #991b1b;
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #fee2e2;
+    }
+    .wrong-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 420px;
+      overflow-y: auto;
+      padding-right: 6px;
+    }
+    .wrong-list::-webkit-scrollbar {
+      width: 6px;
+    }
+    .wrong-list::-webkit-scrollbar-thumb {
+      background: #d1d5db;
+      border-radius: 3px;
+    }
+    .wrong-item {
+      background: #fffbeb;
+      border-left: 4px solid #f59e0b;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .wrong-category {
+      display: inline-block;
+      background: #ede9fe;
+      color: #5b21b6;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .wrong-question {
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #1f2937;
+      font-size: 0.95rem;
+      line-height: 1.4;
+    }
+    .wrong-correct {
+      color: #065f46;
+      background: #d1fae5;
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+    .wrong-explanation {
+      color: #78350f;
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+    .all-correct {
+      background: #d1fae5;
+      color: #065f46;
+      padding: 18px;
+      border-radius: 12px;
+      margin: 20px 0;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+    .repeat-btn {
+      width: 100%;
+      background: linear-gradient(90deg, #f59e0b, #ef4444);
+      color: white;
+      border: none;
+      padding: 15px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 12px;
+      font-family: inherit;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+    .repeat-btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+    .mode-badge {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      letter-spacing: 0.3px;
+    }
+    @media (max-width: 600px) {
+      .container { padding: 28px 22px; border-radius: 18px; margin-top: 10px; }
+      h1 { font-size: 1.55rem; }
+      .question { font-size: 1.1rem; }
+      .answer { padding: 13px 16px; font-size: 0.95rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>VWL Quiz</h1>
+    <p class="subtitle">Wirtschaft &amp; Soziales · Klausur 4</p>
+    <div id="quiz"></div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        category: "Wettbewerbsrecht",
+        question: "Was regelt das Wettbewerbsrecht?",
+        answers: [
+          "Die Steuern zwischen Unternehmen",
+          "Die Regeln für fairen Wettbewerb zwischen Unternehmen",
+          "Die Mindestlöhne in Deutschland",
+          "Die Arbeitszeiten in Betrieben"
+        ],
+        correct: 1,
+        explanation: "Das Wettbewerbsrecht regelt die Regeln für fairen Wettbewerb zwischen Unternehmen und verhindert unfaires Handeln."
+      },
+      {
+        category: "Wettbewerbsrecht",
+        question: "Welches gehört NICHT zu unfairen Handlungen, die das Wettbewerbsrecht verhindern soll?",
+        answers: [
+          "Irreführende Werbung",
+          "Preisabsprachen",
+          "Senkung der Produktionskosten durch Effizienz",
+          "Kopieren von Marken/Produkten"
+        ],
+        correct: 2,
+        explanation: "Unfaires Handeln umfasst irreführende Werbung, Preisabsprachen und das Kopieren von Marken/Produkten. Kostensenkung durch Effizienz ist legal und sogar eine positive Auswirkung von Wettbewerb."
+      },
+      {
+        category: "Wettbewerbsrecht",
+        question: "Welches ist KEINE Auswirkung von funktionierendem Wettbewerb?",
+        answers: [
+          "Produktvielfalt",
+          "Qualitätssteigerung",
+          "Sinkende Preise",
+          "Höhere Bürokratiekosten"
+        ],
+        correct: 3,
+        explanation: "Auswirkungen von Wettbewerb sind: stärkere Beachtung von Bedürfnissen der Haushalte, Produktvielfalt, sinkende Preise, Qualitätssteigerung, Kostensenkung durch Effizienz und zusätzliche Serviceleistungen."
+      },
+      {
+        category: "Wettbewerbsrecht",
+        question: "Was bedeutet das Kartellverbot?",
+        answers: [
+          "Verbot ausländischer Unternehmen",
+          "Keine Preis- und Mengenabsprachen, keine Vorgaben an Händler",
+          "Verbot aller Fusionen",
+          "Verbot von Werbung"
+        ],
+        correct: 1,
+        explanation: "Das Kartellverbot verbietet Preis- und Mengenabsprachen sowie Vorgaben dazu an Händler."
+      },
+      {
+        category: "Wettbewerbsrecht",
+        question: "Was ist die Aufgabe der Missbrauchsaufsicht?",
+        answers: [
+          "Kontrolle der Verbraucher",
+          "Überwachung der Werbung",
+          "Der Staat kontrolliert große/mächtige Unternehmen, damit Marktmacht nicht ausgenutzt wird",
+          "Kontrolle der Arbeitsverträge"
+        ],
+        correct: 2,
+        explanation: "Missbrauchsaufsicht heißt: Der Staat kontrolliert große/mächtige Unternehmen, damit Marktmacht nicht ausgenutzt wird – z.B. Konkurrenz verdrängen oder unfaire Preise."
+      },
+      {
+        category: "Wettbewerbsrecht",
+        question: "Was prüft die Fusionskontrolle?",
+        answers: [
+          "Ob Unternehmen Steuern zahlen",
+          "Ob Unternehmen sich zusammenschließen dürfen, damit kein Unternehmen zu mächtig wird",
+          "Ob Werbung wahrheitsgemäß ist",
+          "Ob Mitarbeiter korrekt bezahlt werden"
+        ],
+        correct: 1,
+        explanation: "Die Fusionskontrolle prüft, ob Unternehmen sich zusammenschließen dürfen, damit kein Unternehmen zu mächtig wird und der Wettbewerb leidet."
+      },
+      {
+        category: "Wettbewerbsrecht",
+        question: "Welche Behörde setzt das Wettbewerbsrecht in Deutschland um?",
+        answers: [
+          "Bundesfinanzhof",
+          "Bundesarbeitsgericht",
+          "Bundesbank",
+          "Bundeskartellamt"
+        ],
+        correct: 3,
+        explanation: "Das Bundeskartellamt ist für die Instrumente Kartellverbot, Missbrauchsaufsicht und Fusionskontrolle zuständig."
+      },
+      {
+        category: "Soziale Marktwirtschaft",
+        question: "Wie wird die soziale Marktwirtschaft definiert?",
+        answers: [
+          "Reine Planwirtschaft",
+          "Wirtschaftssystem ohne staatliche Eingriffe",
+          "Wirtschaftssystem, das freie Marktwirtschaft mit sozialer Absicherung verbindet",
+          "System der vollständigen Verstaatlichung"
+        ],
+        correct: 2,
+        explanation: "Die soziale Marktwirtschaft ist ein Wirtschaftssystem, das freie Marktwirtschaft mit sozialer Absicherung verbindet."
+      },
+      {
+        category: "Soziale Marktwirtschaft",
+        question: "Was besagt das Marktkonformitätsprinzip?",
+        answers: [
+          "Der Staat lenkt alle Preise",
+          "Der Staat greift nur so ein, dass der Markt trotzdem funktionieren kann",
+          "Der Staat verbietet Wettbewerb",
+          "Der Markt darf nicht eingreifen"
+        ],
+        correct: 1,
+        explanation: "Marktkonformitätsprinzip: Der Staat greift nur so ein, dass der Markt trotzdem funktionieren kann. Preise und Wettbewerb sollen möglichst frei bleiben."
+      },
+      {
+        category: "Soziale Marktwirtschaft",
+        question: "Was bewirkt das Wettbewerbsprinzip in der sozialen Marktwirtschaft?",
+        answers: [
+          "Unternehmen dürfen sich absprechen",
+          "Der Staat bestimmt den Wettbewerb komplett",
+          "Unternehmen konkurrieren miteinander – dadurch bessere Qualität, niedrigere Preise und mehr Auswahl",
+          "Es gibt keinen Wettbewerb mehr"
+        ],
+        correct: 2,
+        explanation: "Wettbewerbsprinzip: Unternehmen sollen miteinander konkurrieren. Dadurch gibt es bessere Qualität, niedrigere Preise und mehr Auswahl für Verbraucher."
+      },
+      {
+        category: "Soziale Marktwirtschaft",
+        question: "Was beinhaltet das Sozialprinzip?",
+        answers: [
+          "Der Staat verbietet Sozialleistungen",
+          "Nur Reiche bekommen Hilfe",
+          "Der Staat überlässt alles den Familien",
+          "Der Staat hilft Menschen sozial abzusichern, z.B. durch Rente, Krankenversicherung oder Unterstützung bei Arbeitslosigkeit"
+        ],
+        correct: 3,
+        explanation: "Sozialprinzip: Der Staat hilft Menschen, sich sozial abzusichern – z.B. durch Rente, Krankenversicherung oder Unterstützung bei Arbeitslosigkeit."
+      },
+      {
+        category: "Strukturpolitik",
+        question: "Was ist Strukturpolitik?",
+        answers: [
+          "Eine kurzfristige Wirtschaftsmaßnahme",
+          "Langfristige Wirtschaftspolitik des Staates zur Veränderung der Wirtschaftsstruktur",
+          "Politik der Steuersenkung",
+          "Verbot von Innovation"
+        ],
+        correct: 1,
+        explanation: "Strukturpolitik ist eine langfristige Wirtschaftspolitik des Staates. Sie soll die Wirtschaftsstruktur eines Landes/einer Region verändern und an neue Entwicklungen anpassen."
+      },
+      {
+        category: "Strukturpolitik",
+        question: "Welches ist ein Beispiel für Strukturpolitik?",
+        answers: [
+          "Senkung des Mindestlohns",
+          "Erhöhung der Mehrwertsteuer",
+          "Verbot von Werbung",
+          "Die Energiewende (Umbau von fossilen zu erneuerbaren Energien)"
+        ],
+        correct: 3,
+        explanation: "Die Energiewende ist ein Beispiel für Strukturpolitik, weil der Staat den Umbau von fossilen Energien hin zu erneuerbaren Energien wie Wind- und Solarenergie unterstützt."
+      },
+      {
+        category: "Strukturpolitik",
+        question: "Welches Instrument gehört NICHT zur Strukturpolitik?",
+        answers: [
+          "Clusterbildung",
+          "Innovationsförderung",
+          "Kartellverbot",
+          "Regionalentwicklung"
+        ],
+        correct: 2,
+        explanation: "Instrumente der Strukturpolitik sind: Clusterbildung, Innovationsförderung, Regionalentwicklung und Unterstützung von Beschäftigung. Das Kartellverbot gehört zum Wettbewerbsrecht."
+      },
+      {
+        category: "Strukturpolitik",
+        question: "Was bedeutet Clusterbildung?",
+        answers: [
+          "Bildung von Schülergruppen",
+          "Förderung von Branchen in bestimmten Regionen",
+          "Trennung von Unternehmen",
+          "Zusammenschluss von Banken"
+        ],
+        correct: 1,
+        explanation: "Clusterbildung = Förderung von Branchen in bestimmten Regionen."
+      },
+      {
+        category: "Rentenversicherung",
+        question: "Welches ist ein Problemfeld der Rentenversicherung?",
+        answers: [
+          "Zu viele Geburten",
+          "Immer mehr alte Menschen und weniger Geburten",
+          "Zu viele Beitragszahler",
+          "Sinkende Lebenserwartung"
+        ],
+        correct: 1,
+        explanation: "Probleme: immer mehr alte Menschen, weniger Geburten, höhere Lebenserwartung, steigende Belastung für Arbeitnehmer, sinkendes Rentenniveau, Generationenvertrag unter Druck."
+      },
+      {
+        category: "Rentenversicherung",
+        question: "Welcher Lösungsansatz zur Rentenversicherung gehört NICHT dazu?",
+        answers: [
+          "Erhöhung der Lebensarbeitszeit",
+          "Rentenbeiträge erhöhen",
+          "Systemwandel in ein Kapitaldeckungsverfahren",
+          "Abschaffung der Rentenversicherung"
+        ],
+        correct: 3,
+        explanation: "Lösungsansätze sind: Erhöhung der Lebensarbeitszeit, höhere Rentenbeiträge, Entlastung von Familien, Systemwandel zur Kapitaldeckung und Erhöhung der Beitragszahler. Eine Abschaffung gehört nicht dazu."
+      },
+      {
+        category: "Rentenversicherung",
+        question: "Wie hoch ist die Beitragsbemessungsgrenze in der Rentenversicherung (laut Mindmap)?",
+        answers: [
+          "4.500 € pro Monat",
+          "6.500 € pro Monat",
+          "8.450 € pro Monat",
+          "10.000 € pro Monat"
+        ],
+        correct: 2,
+        explanation: "Die Beitragsbemessungsgrenze beträgt laut Mindmap 8.450 € pro Monat."
+      },
+      {
+        category: "Rentenversicherung",
+        question: "Wer zahlt die Beiträge zur Rentenversicherung?",
+        answers: [
+          "Nur der Arbeitnehmer",
+          "Nur der Arbeitgeber",
+          "Arbeitnehmer und Arbeitgeber zahlen je zur Hälfte",
+          "Nur der Staat"
+        ],
+        correct: 2,
+        explanation: "Finanzierung durch Arbeitnehmer + Arbeitgeber – beide zahlen je die Hälfte. Die Beiträge kommen direkt vom Bruttolohn."
+      },
+      {
+        category: "Rentenversicherung",
+        question: "Was gehört NICHT zu den Leistungen der Rentenversicherung?",
+        answers: [
+          "Altersrente",
+          "Erwerbsminderungsrente",
+          "Rehabilitationsleistungen",
+          "Arbeitslosengeld"
+        ],
+        correct: 3,
+        explanation: "Leistungen sind: Altersrente, Erwerbsminderungsrente und Rehabilitationsleistungen. Arbeitslosengeld gehört zur Arbeitslosenversicherung."
+      },
+      {
+        category: "Rentenversicherung",
+        question: "Was ist die Erwerbsminderungsrente?",
+        answers: [
+          "Rente für junge Menschen",
+          "Hilfe bei Krankheit oder Behinderung – schützt vor Einkommensverlust",
+          "Frührente für Arbeitslose",
+          "Zusatzrente für Selbstständige"
+        ],
+        correct: 1,
+        explanation: "Die Erwerbsminderungsrente bietet Hilfe bei Krankheit oder Behinderung und schützt vor Einkommensverlust."
+      },
+      {
+        category: "Rentenversicherung",
+        question: "Welche Gruppen könnten zusätzlich zur Rentenversicherung beitragen (Lösungsansatz)?",
+        answers: [
+          "Nur Studenten",
+          "Nur Rentner",
+          "Beamte, Selbstständige und Arbeitsmigranten",
+          "Nur Beamte"
+        ],
+        correct: 2,
+        explanation: "Zur Erhöhung der Zahl der Beitragszahler könnten Beamte, Selbstständige und Arbeitsmigranten einbezogen werden."
+      },
+      {
+        category: "Rentenversicherung",
+        question: "Wer ist der Versicherungsträger der gesetzlichen Rentenversicherung?",
+        answers: [
+          "Die private Allianz",
+          "Die Deutsche Rentenversicherung",
+          "Die Bundesagentur für Arbeit",
+          "Die Krankenkasse"
+        ],
+        correct: 1,
+        explanation: "Zuständig ist die Deutsche Rentenversicherung – der größte Träger der gesetzlichen Altersvorsorge. Sie verwaltet Beiträge, berät Versicherte und organisiert Reha-Maßnahmen."
+      },
+      {
+        category: "Grundsicherung",
+        question: "Was ist die Grundsicherung?",
+        answers: [
+          "Eine Versicherung für Unternehmen",
+          "Eine Pflichtversicherung für alle Bürger",
+          "Staatliche Hilfe für Menschen, die ihren Lebensunterhalt nicht selbst zahlen können",
+          "Eine private Versicherung für Vermögende"
+        ],
+        correct: 2,
+        explanation: "Die Grundsicherung ist staatliche Hilfe für Menschen, die ihren Lebensunterhalt nicht selbst zahlen können. Sie tritt ein, wenn eigene Möglichkeiten zur Bedarfsdeckung ausgeschöpft sind."
+      },
+      {
+        category: "Grundsicherung",
+        question: "Auf welchen rechtlichen Grundlagen basiert die Grundsicherung?",
+        answers: [
+          "Artikel 1 GG (Menschenwürde) und Sozialstaatsprinzip (Artikel 20 GG)",
+          "Marktkonformität und Wettbewerb",
+          "Föderalismus und Demokratie",
+          "Eigentumsrecht und Vertragsfreiheit"
+        ],
+        correct: 0,
+        explanation: "Grundlage: Artikel 1 Abs. 1 GG \"Die Würde des Menschen ist unantastbar\" und das Sozialstaatsprinzip aus Artikel 20 Abs. 1 GG."
+      },
+      {
+        category: "Grundsicherung",
+        question: "Was bedeutet der \"Vermittlungsvorrang\" in der neuen Grundsicherung?",
+        answers: [
+          "Bevorzugung älterer Menschen bei Stellenangeboten",
+          "Vorrang für Weiterbildung statt Arbeit",
+          "Menschen sollen schneller in Arbeit gebracht werden – auch wenn diese nicht optimal zur Qualifikation passt",
+          "Vermittlung nur bei höchster Qualifikation"
+        ],
+        correct: 2,
+        explanation: "Der Vermittlungsvorrang bedeutet: Menschen sollen schneller in Arbeit oder Ausbildung gebracht werden – auch wenn diese nicht optimal zur Qualifikation passt. Weiterbildung tritt in den Hintergrund."
+      },
+      {
+        category: "Grundsicherung",
+        question: "Wie hoch kann die Leistungskürzung bei Arbeitsverweigerung sein?",
+        answers: [
+          "10 % Kürzung",
+          "20 % Kürzung",
+          "30 % Kürzung",
+          "50 % Kürzung"
+        ],
+        correct: 2,
+        explanation: "Bei Meldeversäumnissen oder Arbeitsverweigerung drohen schneller und deutlicher Leistungskürzungen – z.B. 30 % Kürzung."
+      },
+      {
+        category: "Grundsicherung",
+        question: "Welche Aussage zum Schonvermögen ist richtig?",
+        answers: [
+          "Schonvermögen wird erhöht",
+          "Ersparnisse werden schneller aufgebraucht, bevor Leistungen gezahlt werden",
+          "Schonvermögen wird komplett abgeschafft",
+          "Nur junge Menschen verlieren Freibeträge"
+        ],
+        correct: 1,
+        explanation: "Beim Schonvermögen werden Ersparnisse schneller aufgebraucht, bevor Leistungen gezahlt werden. Besonders ältere Menschen verlieren Freibeträge."
+      },
+      {
+        category: "Grundsicherung",
+        question: "Was ist die Folge der Direktzahlung an Vermieter?",
+        answers: [
+          "Mehr finanzielle Freiheit für Betroffene",
+          "Soll Mietschulden verhindern, reduziert aber die finanzielle Selbstständigkeit der Betroffenen",
+          "Erhöht die Miete",
+          "Vermieter müssen mehr Steuern zahlen"
+        ],
+        correct: 1,
+        explanation: "Direktzahlungen an Vermieter sollen Mietschulden verhindern, reduzieren aber die finanzielle Selbstständigkeit der Betroffenen."
+      },
+      {
+        category: "Grundsicherung",
+        question: "Welches ist KEIN Ziel der Grundsicherungsreform?",
+        answers: [
+          "Förderung schneller Arbeitsintegration",
+          "Kostenreduzierung für den Staat",
+          "Erhöhung staatlicher Ausgaben",
+          "Stärkung der Eigenverantwortung"
+        ],
+        correct: 2,
+        explanation: "Ziele der Reform sind: schnellere Arbeitsintegration, Kostenreduzierung für den Staat, Missbrauchsvermeidung und Stärkung der Eigenverantwortung. Eine Erhöhung der Ausgaben ist KEIN Ziel."
+      },
+      {
+        category: "Grundsicherung",
+        question: "Wie wird die Grundsicherungsreform zusammengefasst?",
+        answers: [
+          "Die Reform erhöht die Leistungen deutlich",
+          "Die Reform verschärft die Bedingungen, setzt auf Druck und Kontrolle, um Arbeitsaufnahme zu beschleunigen",
+          "Die Reform schafft die Grundsicherung ab",
+          "Die Reform ändert nichts Wesentliches"
+        ],
+        correct: 1,
+        explanation: "Die Reform verschärft die Bedingungen für Leistungsbezieher deutlich und setzt stärker auf Druck und Kontrolle, um Arbeitsaufnahme zu beschleunigen und staatliche Ausgaben zu begrenzen."
+      },
+      {
+        category: "Wettbewerbsrecht",
+        question: "Was sind die Ziele des Wettbewerbsrechts (laut Notiz)?",
+        answers: [
+          "Höhere Steuereinnahmen und mehr Staatskontrolle",
+          "Faire Konkurrenz zwischen Unternehmen, Verbraucherschutz und ein funktionierender Markt",
+          "Reduzierung der Unternehmensanzahl",
+          "Förderung großer Konzerne"
+        ],
+        correct: 1,
+        explanation: "Ziele des Wettbewerbsrechts: faire Konkurrenz bei Unternehmen, Verbraucher werden geschützt und der Markt funktioniert."
+      },
+      {
+        category: "Wettbewerbsrecht",
+        question: "Welche Auswirkung von Wettbewerb betrifft direkt die Wünsche der Kunden?",
+        answers: [
+          "Höhere Steuern",
+          "Stärkere Beachtung von Bedürfnissen der Haushalte",
+          "Mehr Werbung",
+          "Größere Unternehmen"
+        ],
+        correct: 1,
+        explanation: "Eine wichtige Auswirkung von Wettbewerb ist die stärkere Beachtung von Bedürfnissen der Haushalte."
+      },
+      {
+        category: "Wettbewerbsrecht",
+        question: "Was bietet Wettbewerb zusätzlich zum eigentlichen Produkt?",
+        answers: [
+          "Höhere Preise",
+          "Mehr Bürokratie",
+          "Zusätzliche Serviceleistungen",
+          "Werbeverbote"
+        ],
+        correct: 2,
+        explanation: "Wettbewerb führt unter anderem zu zusätzlichen Serviceleistungen – neben Produktvielfalt, sinkenden Preisen und Qualitätssteigerung."
+      },
+      {
+        category: "Rentenversicherung",
+        question: "Was bedeutet der Generationenvertrag im Kontext der Rentenversicherung?",
+        answers: [
+          "Ein Vertrag zwischen Großeltern und Enkelkindern über Erbschaften",
+          "Die jüngere arbeitende Generation finanziert die Rente der älteren – steht aber zunehmend unter Druck",
+          "Ein Vertrag, der nur ältere Menschen begünstigt",
+          "Eine Pflichtversicherung für jede Generation getrennt"
+        ],
+        correct: 1,
+        explanation: "Der Generationenvertrag bedeutet, dass die arbeitende Generation die Renten der älteren finanziert. Dieser Vertrag steht durch den demografischen Wandel zunehmend unter Druck."
+      },
+      {
+        category: "Rentenversicherung",
+        question: "Welcher Lösungsansatz zielt darauf ab, höhere Geburtenraten zu fördern?",
+        answers: [
+          "Erhöhung der Lebensarbeitszeit",
+          "Systemwandel zur Kapitaldeckung",
+          "Entlastung von Familien, um Familiengründung zu fördern",
+          "Rentenbeiträge erhöhen"
+        ],
+        correct: 2,
+        explanation: "Die Entlastung von Familien soll die Familiengründung fördern – ein Lösungsansatz, um dem Problem der weniger werdenden Geburten zu begegnen."
+      },
+      {
+        category: "Rentenversicherung",
+        question: "Wie wird die Altersrente in der Mindmap beschrieben?",
+        answers: [
+          "Einmalige Auszahlung im Ruhestand",
+          "Finanzielle Absicherung im Ruhestand mit monatlicher Rentenzahlung, abhängig von Beitragsjahren und Einkommen",
+          "Optionale Privatrente",
+          "Sofortige Auszahlung unabhängig vom Einkommen"
+        ],
+        correct: 1,
+        explanation: "Altersrente: finanzielle Absicherung im Ruhestand, monatliche Rentenzahlung, abhängig von Beitragsjahren und Einkommen."
+      },
+      {
+        category: "Rentenversicherung",
+        question: "Was umfassen Rehabilitationsleistungen der Rentenversicherung?",
+        answers: [
+          "Nur Geldzahlungen",
+          "Medizinische Reha, Therapien und Umschulungen",
+          "Nur Frührente",
+          "Nur Beratungsgespräche"
+        ],
+        correct: 1,
+        explanation: "Rehabilitationsleistungen umfassen medizinische Reha, Therapien und Umschulungen."
+      },
+      {
+        category: "Rentenversicherung",
+        question: "Welche Aufgaben hat die Deutsche Rentenversicherung laut Mindmap außer der Beitragsverwaltung?",
+        answers: [
+          "Nur Steuereintreibung",
+          "Verkauf von Versicherungsprodukten",
+          "Sie berät Versicherte und organisiert Reha- und Hilfsmaßnahmen",
+          "Sie zahlt Arbeitslosengeld"
+        ],
+        correct: 2,
+        explanation: "Die Deutsche Rentenversicherung verwaltet Beiträge und Rentenzahlungen, berät Versicherte und organisiert Reha- und Hilfsmaßnahmen."
+      },
+      {
+        category: "Rentenversicherung",
+        question: "Welche besondere Gefahr nennt die Mindmap bei den zukünftigen Herausforderungen?",
+        answers: [
+          "Inflation",
+          "Gefahr von Altersarmut",
+          "Verlust der Privatrente",
+          "Hohe Steuern"
+        ],
+        correct: 1,
+        explanation: "Eine zentrale zukünftige Herausforderung ist die Gefahr von Altersarmut – durch demografischen Wandel, weniger junge Beitragszahler und steigende Lebenserwartung."
+      },
+      {
+        category: "Grundsicherung",
+        question: "Was soll die Grundsicherung den Betroffenen als Lebensstandard gewähren?",
+        answers: [
+          "Ein gehobenes Leben",
+          "Ein menschenwürdiges Leben am Existenzminimum",
+          "Eine vollständige Absicherung über dem Durchschnitt",
+          "Nur die nötigsten Lebensmittel"
+        ],
+        correct: 1,
+        explanation: "Die Grundsicherung gewährt ein menschenwürdiges Leben am Existenzminimum – gestützt auf Artikel 1 GG und das Sozialstaatsprinzip."
+      },
+      {
+        category: "Grundsicherung",
+        question: "Welche zwei Dimensionen der Existenz sichert die Grundsicherung?",
+        answers: [
+          "Berufliche und private Existenz",
+          "Physische und soziokulturelle Existenz",
+          "Wirtschaftliche und politische Existenz",
+          "Familiäre und persönliche Existenz"
+        ],
+        correct: 1,
+        explanation: "Die Grundsicherung gewährt physische und soziokulturelle Existenz."
+      },
+      {
+        category: "Grundsicherung",
+        question: "Was bedeutet \"frühere Zumutbarkeit für Jugendliche\" in der Reform?",
+        answers: [
+          "Jugendliche bekommen mehr Geld",
+          "Junge Menschen bzw. deren Eltern werden stärker in die Pflicht genommen, früh in Erwerbstätigkeit zu kommen",
+          "Jugendliche müssen früher zur Schule gehen",
+          "Jugendliche werden komplett von der Grundsicherung ausgeschlossen"
+        ],
+        correct: 1,
+        explanation: "Frühere Zumutbarkeit für Jugendliche: Schon junge Menschen bzw. deren Eltern werden stärker in die Pflicht genommen, früh in Erwerbstätigkeit zu kommen."
+      },
+      {
+        category: "Grundsicherung",
+        question: "Wie ändert sich die Übernahme von Miete und Heizung durch die Reform?",
+        answers: [
+          "Werden komplett übernommen",
+          "Werden nur noch begrenzt übernommen – Betroffene müssen ggf. umziehen oder einen Teil selbst zahlen",
+          "Werden überhaupt nicht mehr übernommen",
+          "Werden in voller Höhe an die Vermieter überwiesen"
+        ],
+        correct: 1,
+        explanation: "Strengere Regeln bei Wohnkosten: Miete und Heizung werden nur noch begrenzt übernommen. Betroffene müssen ggf. umziehen oder einen Teil selbst zahlen."
+      },
+      {
+        category: "Grundsicherung",
+        question: "In welchen Fällen drohen härtere Sanktionen in der reformierten Grundsicherung?",
+        answers: [
+          "Bei jeder verspäteten Antragstellung",
+          "Bei Meldeversäumnissen oder Arbeitsverweigerung",
+          "Nur bei Strafanzeigen",
+          "Bei Krankheit"
+        ],
+        correct: 1,
+        explanation: "Härtere Sanktionen drohen bei Meldeversäumnissen oder Arbeitsverweigerung – mit deutlichen Leistungskürzungen (z.B. 30 %)."
+      },
+      {
+        category: "Strukturpolitik",
+        question: "Welche 4 Instrumente der Strukturpolitik werden in den Notizen genannt?",
+        answers: [
+          "Kartellverbot, Missbrauchsaufsicht, Fusionskontrolle, Wettbewerb",
+          "Clusterbildung, Innovationsförderung, Regionalentwicklung, Unterstützung von Beschäftigung",
+          "Steuersenkung, Subventionen, Zölle, Mindestlohn",
+          "Bildung, Gesundheit, Verkehr, Verteidigung"
+        ],
+        correct: 1,
+        explanation: "Die 4 Instrumente der Strukturpolitik laut Notiz: Clusterbildung, Innovationsförderung, Regionalentwicklung und Unterstützung von Beschäftigung."
+      },
+      {
+        category: "Strukturpolitik",
+        question: "Welche konkreten Energieformen werden bei der Energiewende gefördert?",
+        answers: [
+          "Kohle und Erdöl",
+          "Kernenergie",
+          "Wind- und Solarenergie",
+          "Erdgas"
+        ],
+        correct: 2,
+        explanation: "Die Energiewende fördert den Umbau von fossilen Energien hin zu erneuerbaren Energien wie Wind- und Solarenergie."
+      },
+      {
+        category: "Strukturpolitik",
+        question: "Was fördert der Staat laut Notiz im Rahmen der Strukturpolitik?",
+        answers: [
+          "Nur Großkonzerne",
+          "Neue Technologien, Bildung, Infrastruktur und erneuerbare Energien",
+          "Nur Landwirtschaft",
+          "Nur ausländische Unternehmen"
+        ],
+        correct: 1,
+        explanation: "Der Staat fördert im Rahmen der Strukturpolitik z.B. neue Technologien, Bildung, Infrastruktur und erneuerbare Energien, damit Wirtschaft und Arbeitsplätze in Zukunft wettbewerbsfähig bleiben."
+      },
+      {
+        category: "Rentenversicherung",
+        question: "Was ist KEIN Problemfeld der Rentenversicherung laut Notiz?",
+        answers: [
+          "Sinkendes Rentenniveau",
+          "Höhere Lebenserwartung",
+          "Steigende Geburtenzahlen",
+          "Steigende Belastung für Arbeitnehmer"
+        ],
+        correct: 2,
+        explanation: "Probleme sind u.a. sinkendes Rentenniveau, höhere Lebenserwartung, steigende Belastung für Arbeitnehmer und weniger Geburten. Steigende Geburtenzahlen wären eher eine Lösung."
+      },
+      {
+        category: "Rentenversicherung",
+        question: "Woher werden die Rentenbeiträge direkt entnommen?",
+        answers: [
+          "Vom Nettolohn",
+          "Vom Bruttolohn",
+          "Aus dem Vermögen",
+          "Aus den Steuern"
+        ],
+        correct: 1,
+        explanation: "Laut Mindmap kommen die Beiträge direkt vom Bruttolohn."
+      },
+      {
+        category: "Rentenversicherung",
+        question: "Welche Position hat die Deutsche Rentenversicherung in Deutschland?",
+        answers: [
+          "Kleinster privater Anbieter",
+          "Größter Träger der gesetzlichen Altersvorsorge",
+          "Versicherer nur für Beamte",
+          "Eine Krankenkasse"
+        ],
+        correct: 1,
+        explanation: "Die Deutsche Rentenversicherung ist der größte Träger der gesetzlichen Altersvorsorge."
+      },
+      {
+        category: "Rentenversicherung",
+        question: "Was beschreibt der demografische Wandel laut Mindmap?",
+        answers: [
+          "Immer mehr Rentner und weniger junge Beitragszahler",
+          "Hohe Arbeitslosenquote",
+          "Niedrige Inflation",
+          "Mehr Migration"
+        ],
+        correct: 0,
+        explanation: "Demografischer Wandel = immer mehr Rentner, weniger junge Beitragszahler, steigende Lebenserwartung – eine hohe finanzielle Belastung für das System."
+      },
+      {
+        category: "Grundsicherung",
+        question: "Unter welcher Voraussetzung tritt die Grundsicherung laut Notiz ein?",
+        answers: [
+          "Sofort bei jedem Antrag",
+          "Wenn eigene Möglichkeiten zur Bedarfsdeckung ausgeschöpft sind und aktive Mitwirkung erfolgt",
+          "Nur bei Arbeitslosigkeit",
+          "Nur für Menschen über 65"
+        ],
+        correct: 1,
+        explanation: "Die Grundsicherung tritt ein, wenn eigene Möglichkeiten zur Bedarfsdeckung ausgeschöpft sind und aktive Mitwirkung an der Beendigung der Hilfebedürftigkeit erfolgt."
+      },
+      {
+        category: "Grundsicherung",
+        question: "Was bedeutet das Reformziel \"Stärkung der Eigenverantwortung\"?",
+        answers: [
+          "Mehr staatliche Leistungen",
+          "Betroffene sollen stärker motiviert werden, Arbeit anzunehmen und ihre Lebenssituation selbst zu verbessern",
+          "Mehr Bürokratie",
+          "Höhere Renten"
+        ],
+        correct: 1,
+        explanation: "Stärkung der Eigenverantwortung: Betroffene sollen stärker motiviert werden, Arbeit anzunehmen und ihre Lebenssituation selbst zu verbessern."
+      },
+      {
+        category: "Grundsicherung",
+        question: "Wie soll Missbrauchsvermeidung in der Grundsicherung erreicht werden?",
+        answers: [
+          "Durch Steuersenkungen",
+          "Häufigere Kontrollen und Sanktionen, damit Leistungen nur bei tatsächlichem Bedarf gezahlt werden",
+          "Durch mehr Leistungen für alle",
+          "Durch weniger Kontrollen"
+        ],
+        correct: 1,
+        explanation: "Missbrauchsvermeidung: Häufigere Kontrollen und Sanktionen sollen sicherstellen, dass Leistungen nur bei tatsächlichem Bedarf gezahlt werden."
+      },
+      {
+        category: "Grundsicherung",
+        question: "Wie sollen die Kosten für den Staat in der Grundsicherungsreform gesenkt werden?",
+        answers: [
+          "Durch Erhöhung der Steuern",
+          "Durch strengere Regeln bei Vermögen und Wohnkosten",
+          "Durch mehr Personal",
+          "Durch höhere Leistungen"
+        ],
+        correct: 1,
+        explanation: "Kostenreduzierung für den Staat: Durch strengere Regeln bei Vermögen und Wohnkosten sollen Ausgaben gesenkt werden."
+      },
+      {
+        category: "Grundsicherung",
+        question: "Was bedeutet das Ziel \"Förderung von schneller Arbeitsintegration\"?",
+        answers: [
+          "Menschen sollen möglichst rasch unabhängig von staatlicher Unterstützung werden",
+          "Längere Bezugsdauer der Leistungen",
+          "Vorrang für Weiterbildung statt Arbeit",
+          "Verzicht auf jegliche Arbeit"
+        ],
+        correct: 0,
+        explanation: "Förderung schneller Arbeitsintegration: Menschen sollen möglichst rasch unabhängig von staatlicher Unterstützung werden."
+      }
+    ];
+
+    let current = 0;
+    let score = 0;
+    let answered = false;
+    let currentQuestions = questions;
+    let wrongQuestions = [];
+    let isReviewMode = false;
+    const quizEl = document.getElementById("quiz");
+
+    function render() {
+      if (current >= currentQuestions.length) {
+        renderResults();
+        return;
+      }
+      const q = currentQuestions[current];
+      answered = false;
+      const pct = Math.round((current / currentQuestions.length) * 100);
+      const modeBadge = isReviewMode
+        ? '<div class="mode-badge">↻ Wiederholung der falschen Fragen</div>'
+        : '';
+
+      quizEl.innerHTML = `
+        ${modeBadge}
+        <div class="progress-wrap">
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div class="progress-text">${current + 1} / ${currentQuestions.length}</div>
+        </div>
+        <div class="category">${q.category}</div>
+        <div class="question">${q.question}</div>
+        <div class="answers" id="answers">
+          ${q.answers.map((a, i) => `
+            <button class="answer" data-index="${i}">
+              <span class="letter">${String.fromCharCode(65 + i)}</span>
+              <span>${a}</span>
+            </button>
+          `).join("")}
+        </div>
+        <div class="feedback" id="feedback">
+          <div class="feedback-title" id="feedback-title"></div>
+          <div class="feedback-text" id="feedback-text"></div>
+        </div>
+        <button class="next-btn" id="next-btn">
+          ${current + 1 === currentQuestions.length ? "Ergebnis anzeigen" : "Nächste Frage"} →
+        </button>
+      `;
+
+      document.querySelectorAll(".answer").forEach(btn => {
+        btn.addEventListener("click", () => handleAnswer(parseInt(btn.dataset.index)));
+      });
+      document.getElementById("next-btn").addEventListener("click", next);
+    }
+
+    function handleAnswer(idx) {
+      if (answered) return;
+      answered = true;
+      const q = currentQuestions[current];
+      const buttons = document.querySelectorAll(".answer");
+      buttons.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === q.correct) btn.classList.add("correct");
+        else if (i === idx) btn.classList.add("wrong");
+      });
+
+      const feedback = document.getElementById("feedback");
+      const title = document.getElementById("feedback-title");
+      const text = document.getElementById("feedback-text");
+
+      if (idx === q.correct) {
+        score++;
+        feedback.classList.add("correct", "show");
+        title.textContent = "✓ Richtig!";
+        text.textContent = q.explanation;
+      } else {
+        wrongQuestions.push(q);
+        feedback.classList.add("wrong", "show");
+        title.textContent = "✗ Leider falsch";
+        text.innerHTML = `<strong>Richtige Antwort:</strong> ${q.answers[q.correct]}<br><br>${q.explanation}`;
+      }
+
+      document.getElementById("next-btn").classList.add("show");
+    }
+
+    function next() {
+      current++;
+      render();
+    }
+
+    function renderResults() {
+      const total = currentQuestions.length;
+      const pct = Math.round((score / total) * 100);
+      const wrongCount = wrongQuestions.length;
+
+      let msg, emoji;
+      if (pct === 100) { msg = "Perfekt! Du beherrschst das Thema komplett."; emoji = "🏆"; }
+      else if (pct >= 80) { msg = "Sehr gut! Du bist bestens vorbereitet."; emoji = "🎉"; }
+      else if (pct >= 60) { msg = "Solide Leistung – ein paar Themen noch wiederholen."; emoji = "👍"; }
+      else if (pct >= 40) { msg = "Ok, aber noch Luft nach oben. Geh die Themen nochmal durch."; emoji = "📚"; }
+      else { msg = "Da geht noch was – schau dir die Notizen nochmal in Ruhe an."; emoji = "💪"; }
+
+      const wrongSection = wrongCount > 0 ? `
+        <div class="wrong-section">
+          <h3>Diese Fragen waren falsch (${wrongCount})</h3>
+          <div class="wrong-list">
+            ${wrongQuestions.map(q => `
+              <div class="wrong-item">
+                <div class="wrong-category">${q.category}</div>
+                <div class="wrong-question">${q.question}</div>
+                <div class="wrong-correct"><strong>Richtig:</strong> ${q.answers[q.correct]}</div>
+                <div class="wrong-explanation">${q.explanation}</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      ` : '<div class="all-correct">🎉 Alle Fragen richtig beantwortet!</div>';
+
+      const repeatBtn = wrongCount > 0 ? `
+        <button class="repeat-btn" id="repeat-wrong">↻ Nur die ${wrongCount} falsche${wrongCount === 1 ? '' : 'n'} Frage${wrongCount === 1 ? '' : 'n'} wiederholen</button>
+      ` : "";
+
+      quizEl.innerHTML = `
+        <div class="results">
+          <h2>${emoji} Quiz beendet</h2>
+          <div class="results-score">${pct}%</div>
+          <div class="results-detail">${score} von ${total} richtig${isReviewMode ? ' (Wiederholung)' : ''}</div>
+          <div class="results-message">${msg}</div>
+          ${wrongSection}
+          ${repeatBtn}
+          <button class="restart-btn" id="restart">Komplettes Quiz neu starten</button>
+        </div>
+      `;
+
+      if (wrongCount > 0) {
+        document.getElementById("repeat-wrong").addEventListener("click", () => {
+          currentQuestions = [...wrongQuestions];
+          wrongQuestions = [];
+          current = 0;
+          score = 0;
+          isReviewMode = true;
+          render();
+        });
+      }
+      document.getElementById("restart").addEventListener("click", () => {
+        currentQuestions = questions;
+        wrongQuestions = [];
+        current = 0;
+        score = 0;
+        isReviewMode = false;
+        render();
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
